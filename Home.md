@@ -66,7 +66,3 @@ add_action( 'woocommerce_checkout_process', function() {
 ```
 
 Then check `wp-content/debug.log`.
-
----
-
-✅ With this approach, you can flexibly disable any payment gateway depending on custom checkout field values.
