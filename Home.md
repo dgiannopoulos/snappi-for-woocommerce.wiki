@@ -1,33 +1,32 @@
 # Disable a WooCommerce Payment Gateway Based on Checkout Field
 Sometimes you need to disable a specific payment gateway if a customer chooses a certain option at checkout (e.g. “Request Invoice”). WooCommerce allows this with the woocommerce_available_payment_gateways filter.
 
-`add_filter( 'woocommerce_available_payment_gateways', function( $available_gateways ) {`
-    `if ( is_admin() ) {`
-        `return $available_gateways;`
-    `}`
+    add_filter( 'woocommerce_available_payment_gateways', function( $available_gateways ) {
+        if ( is_admin() ) {
+            return $available_gateways;
+        }
 
-    `// Parse checkout fields from AJAX "post_data"`
-    `if ( isset( $_POST['post_data'] ) ) {`
-        `parse_str( $_POST['post_data'], $post_data );`
+        // Parse the serialized string into an array
+        if ( isset( $_POST['post_data'] ) ) {
+            parse_str( $_POST['post_data'], $post_data );
 
-        `// Adjust "billing_invoice" and "y" to match your plugin's field name/value`
-        `if ( isset( $post_data['billing_invoice'] ) && $post_data['billing_invoice'] === 'y' ) {`
-            `if ( isset( $available_gateways['snappi_gateway'] ) ) {`
-                `unset( $available_gateways['snappi_gateway'] );`
-            `}`
-        `}`
-    `}`
+            if ( isset( $post_data['billing_invoice'] ) && $post_data['billing_invoice'] === 'y' ) {
+                if ( isset( $available_gateways['snappi_gateway'] ) ) {
+                    unset( $available_gateways['snappi_gateway'] );
+                }
+            }
+        }
 
-    `// Also cover the "Pay for Order" page`
-    `if ( is_wc_endpoint_url( 'order-pay' ) && isset( $_GET['order_id'] ) ) {`
-        `$order = wc_get_order( absint( $_GET['order_id'] ) );`
-        `if ( $order && $order->get_meta( 'billing_invoice' ) === 'y' ) {`
-            `unset( $available_gateways['snappi_gateway'] );`
-        `}`
-    `}`
+        // Also handle pay-for-order page
+        if ( is_wc_endpoint_url( 'order-pay' ) && isset( $_GET['order_id'] ) ) {
+            $order = wc_get_order( absint( $_GET['order_id'] ) );
+            if ( $order && $order->get_meta( 'billing_invoice' ) === 'y' ) {
+                unset( $available_gateways['snappi_gateway'] );
+            }
+        }
 
-    `return $available_gateways;`
-`}, 20 );`
+        return $available_gateways;
+    }, 20 );
 
 ## Notes
 billing_invoice is just an example. Your plugin may use a different key (e.g. _billing_invoice, invoice_needed, etc.).
