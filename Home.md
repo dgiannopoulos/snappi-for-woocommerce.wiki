@@ -1,7 +1,6 @@
 # Disable a WooCommerce Payment Gateway Based on Checkout Field
 Sometimes you need to disable a specific payment gateway if a customer chooses a certain option at checkout (e.g. “Request Invoice”). WooCommerce allows this with the woocommerce_available_payment_gateways filter.
 
-`<?php`
 `add_filter( 'woocommerce_available_payment_gateways', function( $available_gateways ) {`
     `if ( is_admin() ) {`
         `return $available_gateways;`
